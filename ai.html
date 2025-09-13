@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Information System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/lucide-static@0.263.1/font/lucide.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            min-height: 100vh;
+        }
+        
+        .chat-container {
+            scrollbar-width: thin;
+            scrollbar-color: #93c5fd #e5e7eb;
+        }
+        
+        .chat-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .chat-container::-webkit-scrollbar-track {
+            background: #e5e7eb;
+            border-radius: 10px;
+        }
+        
+        .chat-container::-webkit-scrollbar-thumb {
+            background-color: #93c5fd;
+            border-radius: 10px;
+        }
+        
+        .chat-message.user {
+            border-radius: 20px 20px 5px 20px;
+        }
+        
+        .chat-message.bot {
+            border-radius: 20px 20px 20px 5px;
+        }
+        
+        .typing-indicator {
+            display: inline-flex;
+            align-items: center;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #4b5563;
+            margin: 0 2px;
+            animation: typing-animation 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing-animation {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-5px); }
+        }
+        
+        .info-card {
+            transition: all 0.3s ease;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        .nav-item {
+            transition: all 0.2s ease;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .suggestion-chip {
+            transition: all 0.2s ease;
+        }
+        
+        .suggestion-chip:hover {
+            background-color: #3b82f6;
+            color: white;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-blue-700 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white p-2 rounded-full">
+                    <i class="fas fa-university text-blue-700 text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold">Campus Information System</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button class="bg-white text-blue-700 px-4 py-2 rounded-lg font-medium hover:bg-blue-50 transition-colors">
+                    Student Portal
+                </button>
+                <button class="p-2 rounded-full hover:bg-blue-600 transition-colors">
+                    <i class="fas fa-user-circle text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex flex-1 container mx-auto px-4 py-6">
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 bg-white rounded-lg shadow-md p-4 mr-6 hidden md:block">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Navigation</h2>
+            <nav class="space-y-1">
+                <div class="nav-item active p-3 rounded-lg flex items-center space-x-2 cursor-pointer">
+                    <i class="fas fa-comments text-blue-600"></i>
+                    <span>Chat Assistant</span>
+                </div>
+                <div class="nav-item p-3 rounded-lg flex items-center space-x-2 cursor-pointer">
+                    <i class="fas fa-clock text-blue-600"></i>
+                    <span>Facility Hours</span>
+                </div>
+                <div class="nav-item p-3 rounded-lg flex items-center space-x-2 cursor-pointer">
+                    <i class="fas fa-calendar text-blue-600"></i>
+                    <span>Campus Events</span>
+                </div>
+                <div class="nav-item p-3 rounded-lg flex items-center space-x-2 cursor-pointer">
+                    <i class="fas fa-book text-blue-600"></i>
+                    <span>Academic Resources</span>
+                </div>
+                <div class="nav-item p-3 rounded-lg flex items-center space-x-2 cursor-pointer">
+                    <i class="fas fa-utensils text-blue-600"></i>
+                    <span>Dining Services</span>
+                </div>
+                <div class="nav-item p-3 rounded-lg flex items-center space-x-2 cursor-pointer">
+                    <i class="fas fa-map-marker-alt text-blue-600"></i>
+                    <span>Campus Map</span>
+                </div>
+            </nav>
+
+            <div class="mt-8 pt-4 border-t border-gray-200">
+                <h3 class="text-lg font-medium text-gray-800 mb-3">Quick Links</h3>
+                <div class="space-y-2 text-sm">
+                    <a href="#" class="block text-blue-600 hover:text-blue-800 hover:underline">Student Portal Login</a>
+                    <a href="#" class="block text-blue-600 hover:text-blue-800 hover:underline">Class Schedule</a>
+                    <a href="#" class="block text-blue-600 hover:text-blue-800 hover:underline">Library Catalog</a>
+                    <a href="#" class="block text-blue-600 hover:text-blue-800 hover:underline">Campus Directory</a>
+                    <a href="#" class="block text-blue-600 hover:text-blue-800 hover:underline">Bus Schedule</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1">
+            <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                <div class="p-4 border-b bg-blue-50">
+                    <h2 class="text-xl font-semibold text-blue-800">Campus Assistant</h2>
+                    <p class="text-sm text-blue-600">Ask me about campus services, events, or resources</p>
+                </div>
+                
+                <!-- Chat Messages Container -->
+                <div class="chat-container h-96 overflow-y-auto p-4 space-y-4 bg-gray-50">
+                    <div class="flex justify-start">
+                        <div class="chat-message bot bg-white border border-gray-200 max-w-xs md:max-w-md rounded-lg p-4 shadow-sm">
+                            <p>Hello! I'm your campus assistant. How can I help you today? You can ask me about class schedules, dining hours, library resources, or campus events.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end">
+                        <div class="chat-message user bg-blue-600 text-white max-w-xs md:max-w-md rounded-lg p-4 shadow-sm">
+                            <p>What time does the library close today?</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-start">
+                        <div class="chat-message bot bg-white border border-gray-200 max-w-xs md:max-w-md rounded-lg p-4 shadow-sm">
+                            <p>The library is open from 8 AM to 10 PM on weekdays, 10 AM to 8 PM on Saturdays, and 12 PM to 6 PM on Sundays.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end">
+                        <div class="chat-message user bg-blue-600 text-white max-w-xs md:max-w-md rounded-lg p-4 shadow-sm">
+                            <p>When is the next basketball game?</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-start">
+                        <div class="chat-message bot bg-white border border-gray-200 max-w-xs md:max-w-md rounded-lg p-4 shadow-sm">
+                            <p>The next basketball game is this Friday at 7 PM in the University Arena against State University. Would you like me to help you get tickets?</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-start">
+                        <div class="chat-message bot bg-white border border-gray-200 max-w-xs md:max-w-md rounded-lg p-4 shadow-sm">
+                            <p>Here are some things I can help you with:</p>
+                            <div class="mt-2 flex flex-wrap gap-2">
+                                <span class="suggestion-chip bg-blue-100 text-blue-700 text-xs px-3 py-1 rounded-full cursor-pointer">Dining hours</span>
+                                <span class="suggestion-chip bg-blue-100 text-blue-700 text-xs px-3 py-1 rounded-full cursor-pointer">Library resources</span>
+                                <span class="suggestion-chip bg-blue-100 text-blue-700 text-xs px-3 py-1 rounded-full cursor-pointer">Class schedule</span>
+                                <span class="suggestion-chip bg-blue-100 text-blue-700 text-xs px-3 py-1 rounded-full cursor-pointer">Campus events</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Input Area -->
+                <div class="p-4 border-t bg-white">
+                    <div class="flex space-x-2">
+                        <input type="text" placeholder="Type your question here..." class="flex-1 border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <button class="bg-blue-600 text-white rounded-lg px-6 py-3 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Information Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+                <!-- Facility Hours Card -->
+                <div class="info-card bg-white rounded-xl shadow-md p-5">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-blue-100 p-3 rounded-full mr-3">
+                            <i class="fas fa-clock text-blue-600"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold">Facility Hours</h3>
+                    </div>
+                    <ul class="space-y-3">
+                        <li class="flex justify-between">
+                            <span class="text-gray-600">Library</span>
+                            <span class="font-medium">8AM - 10PM</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span class="text-gray-600">Cafeteria</span>
+                            <span class="font-medium">7AM - 8PM</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span class="text-gray-600">Gym</span>
+                            <span class="font-medium">6AM - 11PM</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span class="text-gray-600">Student Center</span>
+                            <span class="font-medium">24/7</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Events Card -->
+                <div class="info-card bg-white rounded-xl shadow-md p-5">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-blue-100 p-3 rounded-full mr-3">
+                            <i class="fas fa-calendar-alt text-blue-600"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold">Upcoming Events</h3>
+                    </div>
+                    <ul class="space-y-3">
+                        <li>
+                            <div class="font-medium">Tech Innovation Summit</div>
+                            <div class="text-sm text-gray-600">March 15, 2023 • 2:00 PM</div>
+                        </li>
+                        <li>
+                            <div class="font-medium">Spring Career Fair</div>
+                            <div class="text-sm text-gray-600">March 22, 2023 • 10:00 AM</div>
+                        </li>
+                        <li>
+                            <div class="font-medium">Campus Cultural Festival</div>
+                            <div class="text-sm text-gray-600">April 5, 2023 • 12:00 PM</div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Contacts Card -->
+                <div class="info-card bg-white rounded-xl shadow-md p-5">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-blue-100 p-3 rounded-full mr-3">
+                            <i class="fas fa-phone text-blue-600"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold">Important Contacts</h3>
+                    </div>
+                    <ul class="space-y-3">
+                        <li>
+                            <div class="font-medium">Registrar's Office</div>
+                            <div class="text-sm text-gray-600">(555) 123-4567</div>
+                        </li>
+                        <li>
+                            <div class="font-medium">IT Help Desk</div>
+                            <div class="text-sm text-gray-600">(555) 123-HELP</div>
+                        </li>
+                        <li>
+                            <div class="font-medium">Campus Security</div>
+                            <div class="text-sm text-gray-600">(555) 123-SAFE</div>
+                        </li>
+                        <li>
+                            <div class="font-medium">Health Center</div>
+                            <div class="text-sm text-gray-600">(555) 123-DOCS</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Mobile Navigation -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-2">
+        <div class="flex justify-around">
+            <button class="nav-item active p-3 rounded-lg flex flex-col items-center text-blue-600">
+                <i class="fas fa-comments text-lg"></i>
+                <span class="text-xs mt-1">Chat</span>
+            </button>
+            <button class="nav-item p-3 rounded-lg flex flex-col items-center text-gray-600">
+                <i class="fas fa-clock text-lg"></i>
+                <span class="text-xs mt-1">Hours</span>
+            </button>
+            <button class="nav-item p-3 rounded-lg flex flex-col items-center text-gray-600">
+                <i class="fas fa-calendar text-lg"></i>
+                <span class="text-xs mt-1">Events</span>
+            </button>
+            <button class="nav-item p-3 rounded-lg flex flex-col items-center text-gray-600">
+                <i class="fas fa-ellipsis-h text-lg"></i>
+                <span class="text-xs mt-1">More</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Basic chat functionality
+        const chatContainer = document.querySelector('.chat-container');
+        const chatInput = document.querySelector('input');
+        const sendButton = document.querySelector('button');
+        
+        // Auto-scroll to bottom of chat
+        function scrollToBottom() {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        // Send message function
+        function sendMessage() {
+            const message = chatInput.value.trim();
+            if (message === '') return;
+            
+            // Add user message
+            const userMessageElement = document.createElement('div');
+            userMessageElement.className = 'flex justify-end';
+            userMessageElement.innerHTML = `
+                <div class="chat-message user bg-blue-600 text-white max-w-xs md:max-w-md rounded-lg p-4 shadow-sm">
+                    <p>${message}</p>
+                </div>
+            `;
+            chatContainer.appendChild(userMessageElement);
+            
+            // Clear input
+            chatInput.value = '';
+            
+            // Scroll to bottom
+            scrollToBottom();
+            
+            // Show typing indicator
+            const typingElement = document.createElement('div');
+            typingElement.className = 'flex justify-start';
+            typingElement.innerHTML = `
+                <div class="chat-message bot bg-white border border-gray-200 max-w-xs md:max-w-md rounded-lg p-4 shadow-sm">
+                    <div class="typing-indicator">
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                    </div>
+                </div>
+            `;
+            chatContainer.appendChild(typingElement);
+            scrollToBottom();
+            
+            // Simulate AI response after delay
+            setTimeout(() => {
+                // Remove typing indicator
+                chatContainer.removeChild(typingElement);
+                
+                // Add bot response based on message content
+                const lowerMessage = message.toLowerCase();
+                let botResponse = "I'm here to help with campus information. You can ask me about class schedules, dining hours, library resources, or campus events.";
+                
+                if (lowerMessage.includes('hour') || lowerMessage.includes('open') || lowerMessage.includes('time')) {
+                    if (lowerMessage.includes('library')) {
+                        botResponse = "The library is open from 8 AM to 10 PM on weekdays, 10 AM to 8 PM on Saturdays, and 12 PM to 6 PM on Sundays.";
+                    } else if (lowerMessage.includes('dining') || lowerMessage.includes('cafe') || lowerMessage.includes('food')) {
+                        botResponse = "The main cafeteria is open from 7 AM to 8 PM Monday to Friday. The coffee shop in the student union is open from 8 AM to 10 PM daily.";
+                    } else if (lowerMessage.includes('gym') || lowerMessage.includes('fitness')) {
+                        botResponse = "The campus fitness center is open from 6 AM to 11 PM on weekdays and 8 AM to 9 PM on weekends.";
+                    }
+                } else if (lowerMessage.includes('event') || lowerMessage.includes('activity')) {
+                    botResponse = "This week's events include: Tech Talk on AI (Wednesday 3 PM), Basketball Tournament (Friday 7 PM), and Campus Cleanup Day (Saturday 10 AM).";
+                } else if (lowerMessage.includes('class') || lowerMessage.includes('schedule')) {
+                    botResponse = "You can check your class schedule through the student portal. The spring semester runs from January 15 to May 10. Final exams are scheduled for May 12-18.";
+                } else if (lowerMessage.includes('book') || lowerMessage.includes('study') || lowerMessage.includes('resource')) {
+                    botResponse = "The library has over 500,000 books, journals, and online resources. Study rooms can be reserved online. The writing center offers tutoring services Monday to Friday.";
+                }
+                
+                const botMessageElement = document.createElement('div');
+                botMessageElement.className = 'flex justify-start';
+                botMessageElement.innerHTML = `
+                    <div class="chat-message bot bg-white border border-gray-200 max-w-xs md:max-w-md rounded-lg p-4 shadow-sm">
+                        <p>${botResponse}</p>
+                    </div>
+                `;
+                chatContainer.appendChild(botMessageElement);
+                scrollToBottom();
+            }, 1500);
+        }
+        
+        // Event listeners
+        sendButton.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        // Suggestion chips
+        const suggestionChips = document.querySelectorAll('.suggestion-chip');
+        suggestionChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                chatInput.value = chip.textContent;
+                sendMessage();
+            });
+        });
+        
+        // Navigation items
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                navItems.forEach(i => {
+                    i.classList.remove('active', 'text-blue-600');
+                    i.classList.add('text-gray-600');
+                });
+                item.classList.add('active', 'text-blue-600');
+                item.classList.remove('text-gray-600');
+            });
+        });
+        
+        // Initial scroll to bottom
+        scrollToBottom();
+    </script>
+</body>
+</html>
